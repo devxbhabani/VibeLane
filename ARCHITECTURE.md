@@ -7,7 +7,7 @@
 
 ---
 
-## 📑 Table of Contents
+## Table of Contents
 
 1. [Executive Summary & Architectural Tenets](#1-executive-summary--architectural-tenets)
 2. [High-Level System Topology](#2-high-level-system-topology)
@@ -41,7 +41,7 @@
    - [9.1 Catalog Ingestion & Cached Retrieval](#91-catalog-ingestion--cached-retrieval)
    - [9.2 User Onboarding & Email OTP Verification](#92-user-onboarding--email-otp-verification)
    - [9.3 Checkout Pipeline & Administrative Order Progression](#93-checkout-pipeline--administrative-order-progression)
-10. [Infrastructure, Deployment & Hosting Topology](#10-infrastructure-deployment--hosting-topology)
+10.   [Infrastructure, Deployment & Hosting Topology](#10-infrastructure-deployment--hosting-topology)
 
 ---
 
@@ -164,29 +164,30 @@ VibeLane's interface behavior relies on three synchronized animation mechanics:
 
 Client-side routes are split between public consumer endpoints, customer self-service portals, and administrative operations:
 
-| Route Path | Access Level | Component | Purpose |
-| :--- | :--- | :--- | :--- |
-| `/` | Public | `Home.jsx` | Editorial lookbook, hero title, category filtering |
-| `/products/:slug` | Public | `ProductDetail.jsx` | Deep-link product showcase, gallery, size selection |
-| `/bag` | Public | `Bag.jsx` | Interactive shopping bag with quantity manipulation |
-| `/checkout` | Public / Customer | `Checkout.jsx` | Shipping capture, itemized calculations, order submission |
-| `/login` | Guest | `Login.jsx` | User credential authentication |
-| `/signup` | Guest | `Signup.jsx` | Account initiation & trigger OTP generation |
-| `/verify-otp` | Guest | `VerifyOtp.jsx` | 6-digit OTP confirmation & token issuance |
-| `/account` | Customer | `Account.jsx` | Profile updates and customer account settings |
-| `/orders` | Customer | `Orders.jsx` | Personal order tracking and fulfillment updates |
-| `/admin` | Admin Only | `AdminDashboard.jsx` | Revenue metrics, volume counters, customer stats |
-| `/admin/orders` | Admin Only | `AdminOrders.jsx` | Live order processing and status modification |
-| `/privacy`, `/terms`| Public | `Privacy.jsx`, `Terms.jsx`| Legal specifications and compliance |
+| Route Path           | Access Level      | Component                  | Purpose                                                   |
+| :------------------- | :---------------- | :------------------------- | :-------------------------------------------------------- |
+| `/`                  | Public            | `Home.jsx`                 | Editorial lookbook, hero title, category filtering        |
+| `/products/:slug`    | Public            | `ProductDetail.jsx`        | Deep-link product showcase, gallery, size selection       |
+| `/bag`               | Public            | `Bag.jsx`                  | Interactive shopping bag with quantity manipulation       |
+| `/checkout`          | Public / Customer | `Checkout.jsx`             | Shipping capture, itemized calculations, order submission |
+| `/login`             | Guest             | `Login.jsx`                | User credential authentication                            |
+| `/signup`            | Guest             | `Signup.jsx`               | Account initiation & trigger OTP generation               |
+| `/verify-otp`        | Guest             | `VerifyOtp.jsx`            | 6-digit OTP confirmation & token issuance                 |
+| `/account`           | Customer          | `Account.jsx`              | Profile updates and customer account settings             |
+| `/orders`            | Customer          | `Orders.jsx`               | Personal order tracking and fulfillment updates           |
+| `/admin`             | Admin Only        | `AdminDashboard.jsx`       | Revenue metrics, volume counters, customer stats          |
+| `/admin/orders`      | Admin Only        | `AdminOrders.jsx`          | Live order processing and status modification             |
+| `/privacy`, `/terms` | Public            | `Privacy.jsx`, `Terms.jsx` | Legal specifications and compliance                       |
 
 #### The `AdminRoute` Guard Pattern
+
 ```jsx
 // frontend/src/components/auth/AdminRoute.jsx
 const AdminRoute = () => {
-  const { user, token } = useApp();
-  if (!token) return <Navigate to="/login" replace />;
-  if (user?.role !== "admin") return <Navigate to="/" replace />;
-  return <Outlet />;
+	const { user, token } = useApp();
+	if (!token) return <Navigate to="/login" replace />;
+	if (user?.role !== "admin") return <Navigate to="/" replace />;
+	return <Outlet />;
 };
 ```
 
@@ -250,17 +251,18 @@ All operational errors are routed through a custom subclass of `Error`:
 ```javascript
 // backend/src/utils/appError.js
 export class AppError extends Error {
-  constructor(message, statusCode) {
-    super(message);
-    this.statusCode = statusCode;
-    this.status = `${statusCode}`.startsWith("4") ? "fail" : "error";
-    this.isOperational = true;
-    Error.captureStackTrace(this, this.constructor);
-  }
+	constructor(message, statusCode) {
+		super(message);
+		this.statusCode = statusCode;
+		this.status = `${statusCode}`.startsWith("4") ? "fail" : "error";
+		this.isOperational = true;
+		Error.captureStackTrace(this, this.constructor);
+	}
 }
 ```
 
 Controller responses strictly conform to standard JSON envelopes:
+
 ```json
 // Success Response
 {
@@ -289,7 +291,7 @@ VibeLane uses **Supabase (PostgreSQL 15)** as its primary relational datastore, 
 erDiagram
     USERS ||--o{ ORDERS : places
     USERS ||--o{ OTP_VERIFICATIONS : generates
-    
+
     USERS {
         uuid id PK
         varchar email UK
@@ -343,46 +345,50 @@ erDiagram
 ### 5.2 Data Dictionary & Indexing Strategy
 
 #### `products` Table
-| Column | Type | Constraints | Description |
-| :--- | :--- | :--- | :--- |
-| `id` | `BIGINT` | PRIMARY KEY, IDENTITY | Unique numeric identifier |
-| `item_number` | `VARCHAR(100)` | NOT NULL | Human-readable catalog code (e.g. `01`, `02`) |
-| `name` | `VARCHAR(255)` | NOT NULL | Product title |
-| `slug` | `VARCHAR(255)` | UNIQUE | URL-safe slug for deep linking |
-| `category` | `VARCHAR(100)` | NOT NULL | Classification (`Apparel`, `Accessories`, etc.) |
-| `price` | `NUMERIC(10, 2)`| NOT NULL, DEFAULT 0.00 | Item unit price |
-| `badge` | `VARCHAR(50)` | DEFAULT '' | Editorial label (`NEW ARRIVAL`, `LIMITED`) |
-| `primary_image`| `TEXT` | NOT NULL | URL or path to front-angle portrait |
-| `hover_image` | `TEXT` | NOT NULL | URL or path to alternate-angle portrait |
-| `in_stock` | `BOOLEAN` | DEFAULT TRUE | Inventory status flag |
-| `stock_quantity`| `INTEGER` | DEFAULT 20 | Current physical stock count |
-| `created_at` | `TIMESTAMPTZ` | NOT NULL, DEFAULT NOW()| Creation timestamp |
+
+| Column           | Type             | Constraints             | Description                                     |
+| :--------------- | :--------------- | :---------------------- | :---------------------------------------------- |
+| `id`             | `BIGINT`         | PRIMARY KEY, IDENTITY   | Unique numeric identifier                       |
+| `item_number`    | `VARCHAR(100)`   | NOT NULL                | Human-readable catalog code (e.g. `01`, `02`)   |
+| `name`           | `VARCHAR(255)`   | NOT NULL                | Product title                                   |
+| `slug`           | `VARCHAR(255)`   | UNIQUE                  | URL-safe slug for deep linking                  |
+| `category`       | `VARCHAR(100)`   | NOT NULL                | Classification (`Apparel`, `Accessories`, etc.) |
+| `price`          | `NUMERIC(10, 2)` | NOT NULL, DEFAULT 0.00  | Item unit price                                 |
+| `badge`          | `VARCHAR(50)`    | DEFAULT ''              | Editorial label (`NEW ARRIVAL`, `LIMITED`)      |
+| `primary_image`  | `TEXT`           | NOT NULL                | URL or path to front-angle portrait             |
+| `hover_image`    | `TEXT`           | NOT NULL                | URL or path to alternate-angle portrait         |
+| `in_stock`       | `BOOLEAN`        | DEFAULT TRUE            | Inventory status flag                           |
+| `stock_quantity` | `INTEGER`        | DEFAULT 20              | Current physical stock count                    |
+| `created_at`     | `TIMESTAMPTZ`    | NOT NULL, DEFAULT NOW() | Creation timestamp                              |
 
 **Indexes**:
+
 - `CREATE UNIQUE INDEX idx_products_slug ON products (slug);`
 - `CREATE INDEX idx_products_category ON products (category);`
 - `CREATE INDEX idx_products_price ON products (price);`
 
 #### `users` Table
-| Column | Type | Constraints | Description |
-| :--- | :--- | :--- | :--- |
-| `id` | `UUID` | PRIMARY KEY, DEFAULT gen_random_uuid() | Unique user UUID |
-| `email` | `VARCHAR(255)` | UNIQUE, NOT NULL | Lowercase email address |
-| `password_hash`| `TEXT` | NOT NULL | Salted bcrypt hash (12 rounds) |
-| `name` | `VARCHAR(255)` | DEFAULT '' | Customer full name |
-| `role` | `VARCHAR(50)` | DEFAULT 'customer' | RBAC role (`customer` or `admin`) |
-| `is_verified` | `BOOLEAN` | DEFAULT FALSE | Email verification status flag |
+
+| Column          | Type           | Constraints                            | Description                       |
+| :-------------- | :------------- | :------------------------------------- | :-------------------------------- |
+| `id`            | `UUID`         | PRIMARY KEY, DEFAULT gen_random_uuid() | Unique user UUID                  |
+| `email`         | `VARCHAR(255)` | UNIQUE, NOT NULL                       | Lowercase email address           |
+| `password_hash` | `TEXT`         | NOT NULL                               | Salted bcrypt hash (12 rounds)    |
+| `name`          | `VARCHAR(255)` | DEFAULT ''                             | Customer full name                |
+| `role`          | `VARCHAR(50)`  | DEFAULT 'customer'                     | RBAC role (`customer` or `admin`) |
+| `is_verified`   | `BOOLEAN`      | DEFAULT FALSE                          | Email verification status flag    |
 
 #### `orders` Table
-| Column | Type | Constraints | Description |
-| :--- | :--- | :--- | :--- |
-| `id` | `UUID` | PRIMARY KEY, DEFAULT gen_random_uuid() | Unique order UUID |
-| `user_id` | `UUID` | REFERENCES users(id) ON DELETE SET NULL | Customer reference (optional) |
-| `email` | `VARCHAR(255)` | NOT NULL | Contact email for the order |
-| `items` | `JSONB` | NOT NULL, DEFAULT '[]'::jsonb | Array of purchased product line items |
-| `total` | `NUMERIC(10, 2)`| NOT NULL, DEFAULT 0.00 | Total transaction amount |
-| `status` | `VARCHAR(50)` | DEFAULT 'processing' | `processing`, `confirmed`, `shipped`, `delivered`, `cancelled` |
-| `shipping_address`| `JSONB` | DEFAULT '{}'::jsonb | Address, city, state, zip, country |
+
+| Column             | Type             | Constraints                             | Description                                                    |
+| :----------------- | :--------------- | :-------------------------------------- | :------------------------------------------------------------- |
+| `id`               | `UUID`           | PRIMARY KEY, DEFAULT gen_random_uuid()  | Unique order UUID                                              |
+| `user_id`          | `UUID`           | REFERENCES users(id) ON DELETE SET NULL | Customer reference (optional)                                  |
+| `email`            | `VARCHAR(255)`   | NOT NULL                                | Contact email for the order                                    |
+| `items`            | `JSONB`          | NOT NULL, DEFAULT '[]'::jsonb           | Array of purchased product line items                          |
+| `total`            | `NUMERIC(10, 2)` | NOT NULL, DEFAULT 0.00                  | Total transaction amount                                       |
+| `status`           | `VARCHAR(50)`    | DEFAULT 'processing'                    | `processing`, `confirmed`, `shipped`, `delivered`, `cancelled` |
+| `shipping_address` | `JSONB`          | DEFAULT '{}'::jsonb                     | Address, city, state, zip, country                             |
 
 ### 5.3 High-Availability Mock Fallback Tier
 
@@ -397,6 +403,7 @@ VibeLane implements an in-memory caching tier powered by **Redis** (via `ioredis
 ### 6.1 Cache Topography & Connection Engine
 
 The Redis client (`backend/src/config/redis.js`) is configured with resilience safeguards:
+
 - **Lazy Connect (`lazyConnect: true`)**: Prevents the application from crashing on boot if Redis is momentarily unreachable.
 - **Retry Strategy**: Implements an exponential backoff formula (`Math.min(times * 100, 2000)`) with a maximum of 5 retries before gracefully falling back to direct database execution.
 
@@ -407,24 +414,25 @@ To ensure consistent cache hits regardless of URL query parameter ordering, Vibe
 ```javascript
 // backend/src/constants/cache.js
 PRODUCTS_QUERY: (queryObj = {}) => {
-  const sortedParams = Object.keys(queryObj)
-    .filter((k) => queryObj[k] !== undefined && queryObj[k] !== "")
-    .sort()
-    .map((k) => `${k}=${encodeURIComponent(queryObj[k])}`)
-    .join("&");
-  return sortedParams ? `products:query:${sortedParams}` : "products:all";
-}
+	const sortedParams = Object.keys(queryObj)
+		.filter((k) => queryObj[k] !== undefined && queryObj[k] !== "")
+		.sort()
+		.map((k) => `${k}=${encodeURIComponent(queryObj[k])}`)
+		.join("&");
+	return sortedParams ? `products:query:${sortedParams}` : "products:all";
+};
 ```
 
 #### Key Hierarchy Matrix
-| Key Signature | Target Entity | TTL (Seconds) | Trigger Event |
-| :--- | :--- | :--- | :--- |
-| `products:all` | Complete lookbook catalog | 900 (15 min) | Storefront initialization |
-| `products:query:<params>` | Filtered & sorted lookbook subsets | 300 (5 min) | Category filtering & search |
-| `categories:all` | Unique category list | 900 (15 min) | Header / filter bar loading |
-| `product:id:<id>` | Single product document | 3600 (1 hour) | Product detail page lookup |
-| `product:slug:<slug>` | Single product document | 3600 (1 hour) | Direct URL slug resolution |
-| `user:orders:<userId>` | Authenticated order archive | 300 (5 min) | Order placement / status update |
+
+| Key Signature             | Target Entity                      | TTL (Seconds) | Trigger Event                   |
+| :------------------------ | :--------------------------------- | :------------ | :------------------------------ |
+| `products:all`            | Complete lookbook catalog          | 900 (15 min)  | Storefront initialization       |
+| `products:query:<params>` | Filtered & sorted lookbook subsets | 300 (5 min)   | Category filtering & search     |
+| `categories:all`          | Unique category list               | 900 (15 min)  | Header / filter bar loading     |
+| `product:id:<id>`         | Single product document            | 3600 (1 hour) | Product detail page lookup      |
+| `product:slug:<slug>`     | Single product document            | 3600 (1 hour) | Direct URL slug resolution      |
+| `user:orders:<userId>`    | Authenticated order archive        | 300 (5 min)   | Order placement / status update |
 
 ### 6.3 Time-To-Live (TTL) Strategy & Invalidation
 
@@ -456,19 +464,20 @@ VibeLane resolves this by routing all transactional communications over the **Re
 import { Resend } from "resend";
 
 export const sendOtpEmail = async (email, otp) => {
-  const apiKey = process.env.RESEND_API_KEY;
-  const resend = new Resend(apiKey);
-  const fromAddress = process.env.RESEND_FROM_EMAIL || "VibeLane <onboarding@resend.dev>";
+	const apiKey = process.env.RESEND_API_KEY;
+	const resend = new Resend(apiKey);
+	const fromAddress =
+		process.env.RESEND_FROM_EMAIL || "VibeLane <onboarding@resend.dev>";
 
-  const { data, error } = await resend.emails.send({
-    from: fromAddress,
-    to: [email],
-    subject: `VibeLane Security Code: ${otp}`,
-    html: `... Branded HTML Template ...`,
-  });
+	const { data, error } = await resend.emails.send({
+		from: fromAddress,
+		to: [email],
+		subject: `VibeLane Security Code: ${otp}`,
+		html: `... Branded HTML Template ...`,
+	});
 
-  if (error) throw new Error(`Resend failed: ${error.message}`);
-  return data;
+	if (error) throw new Error(`Resend failed: ${error.message}`);
+	return data;
 };
 ```
 
@@ -491,20 +500,22 @@ export const sendOtpEmail = async (email, otp) => {
 ### 8.2 JWT Bearer Lifecycle & RBAC Matrix
 
 Authentication is stateless and governed by JSON Web Tokens (`jsonwebtoken`):
+
 - **Signing**: Tokens are signed using HMAC-SHA256 with `JWT_SECRET`.
 - **Payload**: Contains unique user identifier (`id`) and normalized email (`email`).
 - **Duration**: Valid for 30 days (`expiresIn: "30d"`).
 
 #### Role-Based Access Control (RBAC) Matrix
-| Endpoint / Resource | Public Guest | Verified Customer | Administrator |
-| :--- | :---: | :---: | :---: |
-| Browse Lookbook (`GET /products`) | ✅ | ✅ | ✅ |
-| Add to Bag & Checkout (`POST /user/orders`) | ✅ | ✅ | ✅ |
-| View Personal Profile (`GET /user/:id/profile`) | ❌ | ✅ (Own ID only) | ✅ |
-| View Personal Orders (`GET /user/:id/orders`) | ❌ | ✅ (Own ID only) | ✅ |
-| Access Admin Dashboard (`GET /admin`) | ❌ | ❌ | ✅ |
-| View All Customer Orders (`GET /api/v1/admin/orders`)| ❌ | ❌ | ✅ |
-| Modify Order Fulfillment (`PUT /api/v1/admin/orders/:id`)| ❌ | ❌ | ✅ |
+
+| Endpoint / Resource                                       | Public Guest | Verified Customer | Administrator |
+| :-------------------------------------------------------- | :----------: | :---------------: | :-----------: |
+| Browse Lookbook (`GET /products`)                         |      ✅      |        ✅         |      ✅       |
+| Add to Bag & Checkout (`POST /user/orders`)               |      ✅      |        ✅         |      ✅       |
+| View Personal Profile (`GET /user/:id/profile`)           |      ❌      | ✅ (Own ID only)  |      ✅       |
+| View Personal Orders (`GET /user/:id/orders`)             |      ❌      | ✅ (Own ID only)  |      ✅       |
+| Access Admin Dashboard (`GET /admin`)                     |      ❌      |        ❌         |      ✅       |
+| View All Customer Orders (`GET /api/v1/admin/orders`)     |      ❌      |        ❌         |      ✅       |
+| Modify Order Fulfillment (`PUT /api/v1/admin/orders/:id`) |      ❌      |        ❌         |      ✅       |
 
 ### 8.3 Reverse Proxy Trust & Network Shielding
 
@@ -512,7 +523,7 @@ Because the backend is deployed behind Render's reverse proxy and load balancer,
 
 ```javascript
 // backend/src/app.js
-app.set('trust proxy', 1);
+app.set("trust proxy", 1);
 ```
 
 This ensures `req.ip` resolves to the authentic remote client address instead of Render's internal load balancer IP, allowing rate limiters to track individual visitors accurately.
@@ -639,22 +650,24 @@ sequenceDiagram
 ### Environment Configurations Matrix
 
 #### Backend Production Environment Variables
-| Variable Key | Purpose | Example / Format |
-| :--- | :--- | :--- |
-| `NODE_ENV` | Runtime mode | `production` |
-| `PORT` | Local service port | `5000` |
-| `API_PREFIX` | Versioned route namespace | `/api/v1` |
-| `CLIENT_URL` | Permitted CORS origins | `https://vibelane.vercel.app` |
-| `SUPABASE_URL` | Supabase project endpoint | `https://xxxx.supabase.co` |
-| `SUPABASE_KEY` | Service role or anon API key | `eyJhbGciOi...` |
-| `REDIS_URL` | Redis connection URI | `redis://default:pass@host:port` |
-| `RESEND_API_KEY` | Resend authenticated key | `re_xxxxxxxxxxxx` |
-| `RESEND_FROM_EMAIL`| Sender identity | `VibeLane <onboarding@resend.dev>` |
-| `JWT_SECRET` | Secret for token signing | Cryptographically random string |
+
+| Variable Key        | Purpose                      | Example / Format                   |
+| :------------------ | :--------------------------- | :--------------------------------- |
+| `NODE_ENV`          | Runtime mode                 | `production`                       |
+| `PORT`              | Local service port           | `5000`                             |
+| `API_PREFIX`        | Versioned route namespace    | `/api/v1`                          |
+| `CLIENT_URL`        | Permitted CORS origins       | `https://vibelane.vercel.app`      |
+| `SUPABASE_URL`      | Supabase project endpoint    | `https://xxxx.supabase.co`         |
+| `SUPABASE_KEY`      | Service role or anon API key | `eyJhbGciOi...`                    |
+| `REDIS_URL`         | Redis connection URI         | `redis://default:pass@host:port`   |
+| `RESEND_API_KEY`    | Resend authenticated key     | `re_xxxxxxxxxxxx`                  |
+| `RESEND_FROM_EMAIL` | Sender identity              | `VibeLane <onboarding@resend.dev>` |
+| `JWT_SECRET`        | Secret for token signing     | Cryptographically random string    |
 
 #### Frontend Production Environment Variables
-| Variable Key | Purpose | Example / Format |
-| :--- | :--- | :--- |
+
+| Variable Key        | Purpose                      | Example / Format                           |
+| :------------------ | :--------------------------- | :----------------------------------------- |
 | `VITE_API_BASE_URL` | Target backend REST endpoint | `https://vibelane-api.onrender.com/api/v1` |
 
 ---
