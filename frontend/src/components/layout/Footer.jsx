@@ -83,7 +83,7 @@ export const Footer = () => {
 								<Link className={linkHover} to="/about">
 									About
 								</Link>
-								<Link className={linkHover} to="/">
+								<Link className={linkHover} to="/careers">
 									Careers
 								</Link>
 							</div>

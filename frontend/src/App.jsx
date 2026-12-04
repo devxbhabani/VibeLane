@@ -4,6 +4,7 @@ import { AppProvider, useApp } from "./context/AppContext";
 import { ReactLenis } from "lenis/react";
 import { Home } from "./pages/Home";
 import About from "./pages/About";
+import Careers from "./pages/Careers";
 import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
 import { Navbar } from "./components/layout/Navbar";
@@ -46,6 +47,7 @@ function AppContent() {
 						<Routes>
 							<Route exact path="/" element={<Home />} />
 							<Route exact path="/about" element={<About />} />
+							<Route exact path="/careers" element={<Careers />} />
 							<Route exact path="/privacy" element={<Privacy />} />
 							<Route exact path="/terms" element={<Terms />} />
 							<Route
