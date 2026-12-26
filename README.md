@@ -146,23 +146,36 @@ Traditional e-commerce templates rely on generic, repetitive grids. VibeLane dis
 
 ## Architecture & Flow Overview
 
-```text
-┌────────────────────────────────────────────────────────────────────────┐
-│                   VibeLane Client (React 19 + Vite)                    │
-│   Lenis Scroll │ Framer Motion │ Tailwind CSS v4 │ Admin Dashboard     │
-└───────────────────────────────────┬────────────────────────────────────┘
-                                    │ HTTPS / REST (JSON)
-┌───────────────────────────────────▼────────────────────────────────────┐
-│                  VibeLane API Server (Node / Express)                  │
-│    Reverse Proxy Trust │ Rate Limiting │ JWT RBAC │ Centralized Errors │
-└─────────────┬─────────────────────┬───────────────────────┬────────────┘
-              │                     │                       │
-      HTTPS (Port 443)      SQL Queries (Pool)       In-Memory Caching (TTL)
-              │                     │                       │
-┌─────────────▼─────────┐ ┌─────────▼─────────────┐ ┌───────▼────────────┐
-│   Resend Email API    │ │  Supabase PostgreSQL  │ │    Redis Cache     │
-│  Instant OTP Delivery │ │ Users, Orders, Catalog│ │  Sub-ms Catalogs   │
-└───────────────────────┘ └───────────────────────┘ └────────────────────┘
+```mermaid
+flowchart TB
+    subgraph Client["Client Presentation Tier (Vercel)"]
+        direction LR
+        UI["React 19 + Vite 8 + Tailwind CSS v4"]
+        Motion["Lenis Scroll & Framer Motion"]
+        State["AppContext (Cart & Auth State)"]
+        Routes["React Router v7 (Public, Customer & Admin RBAC)"]
+    end
+
+    subgraph API["Application API Server (Render - Node.js & Express 4.21)"]
+        direction TB
+        Gateway["Reverse Proxy Trust, CORS & Rate Limiting"]
+        AuthMW["JWT Auth & Admin RBAC Middleware"]
+        Controllers["Controllers (Product, Auth, User, Admin)"]
+        Services["Service Layer (Product, Cache, Mail, Cart)"]
+        Gateway --> AuthMW --> Controllers --> Services
+    end
+
+    subgraph Data["Data, Cache & Communications Tier"]
+        direction LR
+        Redis[("Redis Cache (ioredis)")]
+        Supabase[("Supabase PostgreSQL 15 (Products, Users, Orders, OTP)")]
+        Resend["Resend Email REST API (HTTPS 443)"]
+    end
+
+    Client -->|"HTTPS / REST JSON (/api/v1)"| Gateway
+    Services -->|"Cache Lookup & Invalidation (TTL)"| Redis
+    Services -->|"SQL Queries & RLS"| Supabase
+    Services -->|"Transactional OTP Dispatch"| Resend
 ```
 
 | Domain                  | Technology                                                                                     | Production Role                                                      |
